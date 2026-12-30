@@ -317,4 +317,18 @@ openModal('Item history',`<p><strong>${esc(x.name)}</strong><br><span class="mut
 $('modalFoot').innerHTML='<button class="btn" onclick="closeModal()">Close</button>'}
 document.addEventListener('click',e=>{const t=e.target.closest('.itemname[data-id]');if(t)openHistory(t.dataset.id)});
 </script>
+<script>
+(()=>{
+const MAP={'tools':'Tools & Maintenance','data':'Computers & Data','computers':'Computers & Data','office':'Office & Peripherals','lighting accessories':'Lighting','battery accessories':'Power & Batteries','video, audio':'Video & Switching'};
+categories.splice(0,categories.length,'Cameras','Lenses','Audio Equipment','Lighting','Video & Switching','Computers & Data','Office & Peripherals','Monitors','Tripods & Supports','Cables & Connectors','Networking & Streaming','Power & Batteries','Tools & Maintenance','Studio Accessories','Other');
+function tidy(){
+equipment.forEach(x=>{const c=String(x.category||'').trim();x.category=MAP[c.toLowerCase()]||c||'Other'});
+const all=[...categories,...new Set(equipment.map(x=>x.category).filter(c=>!categories.includes(c)).sort())];
+const sel=$('catFilter'),keep=sel.value;
+sel.innerHTML='<option value="">All categories</option>'+all.map(c=>`<option>${esc(c)}</option>`).join('');
+sel.value=all.includes(keep)?keep:'';
+$('poType').innerHTML=categories.map(c=>`<option>${esc(c)}</option>`).join('')}
+const draw=renderAll;renderAll=()=>{tidy();draw()};tidy();
+})();
+</script>
 </body></html>
