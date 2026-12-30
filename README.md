@@ -1,6 +1,5 @@
 # TOC Equipment Inventory
 
-A web app for managing studio and production equipment.
 
 ## Features
 - Equipment list with asset tags, categories and quantities
