@@ -33,6 +33,7 @@ body:not(.admin) [data-view=import]{display:none!important}
 .eqitem input{width:16px;height:16px;accent-color:var(--blue);flex-shrink:0}
 #psName,#psPos{flex:1 1 0;width:0;min-width:180px;max-width:none}
 @media screen{.side{position:sticky;top:0;align-self:flex-start;height:100vh;height:100dvh;overflow-y:auto;box-sizing:border-box}}
+body.staff [onclick^="openEquipment("],body.staff [onclick^="deleteEquipment("],body.staff [onclick^="deletePerson("],body.staff [data-view=import]{display:none!important}
 </style><style id="pageStyle"></style></head>
 <body><div class="app">
 <aside class="side"><div class="brand"><div class="logo">T</div><div><strong>TOC EQUIPMENT</strong><small>INVENTORY MANAGER</small></div></div>
@@ -48,7 +49,7 @@ body:not(.admin) [data-view=import]{display:none!important}
 <button data-view="import"><span class="ico">⇪</span><span>Import Equipment</span></button>
 <button data-view="reports"><span class="ico">▤</span><span>Reports</span></button>
 </nav><div class="sidefoot">TOC-TOOLS<br>Broadcast equipment tracking</div></aside>
-<main class="main"><header class="top"><div class="crumb" id="crumb">Dashboard</div><div class="topright"><span class="pill" id="dbStatus">● View only</span><button class="btn" id="authBtn" onclick="admin?signOut():openSettings()">Admin sign in</button></div></header>
+<main class="main"><header class="top"><div class="crumb" id="crumb">Dashboard</div><div class="topright"><span class="pill" id="dbStatus">● View only</span><button class="btn" id="authBtn" onclick="NAS.pw?signOut():openSettings()">Admin sign in</button></div></header>
 <div class="content">
 <section class="view active" id="dashboard"><div class="heading"><div><h1>Equipment overview</h1><p>Monitor your studio assets and equipment activity.</p></div><div class="actions"><button class="btn" onclick="exportCSV()">↓ Export CSV</button><button class="btn primary" onclick="openEquipment()">＋ Add equipment</button></div></div>
 <div class="cards">
@@ -100,8 +101,8 @@ function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
 function openSettings() {showView('settings')}
 function setStatus(t,ok=false){$('dbStatus').textContent=(ok?'● Admin':'● View only');$('dbStatus').style.background=ok?'#eaf8f1':'#fff4df';$('dbStatus').style.color=ok?'#13845e':'#a76b0e';$('settingsMsg').textContent=t}
-let APPROVER={};async function signIn(){setStatus('Signing in and loading records…');NAS.user=$('authUser').value.trim();NAS.pw=$('authPassword').value;let {data,error}=await NAS.call({op:'login'});if(!error){APPROVER=data;({equipment,loans,maintenance,people}=data)}if(error){signOut();setStatus(error.message);return}sessionStorage.setItem('toc_user',NAS.user);sessionStorage.setItem('toc_pw',NAS.pw);$('authPassword').value='';setAdmin(true);setStatus('Signed in as admin.',true);renderAll();showView('dashboard');openScanned()}
-function signOut(){sessionStorage.removeItem('toc_user');sessionStorage.removeItem('toc_pw');NAS.user=NAS.pw='';APPROVER={};equipment=[];loans=[];maintenance=[];people=[];setAdmin(false);closeModal();renderAll();$('authUser').value='';$('authPassword').value='';showView('settings');setStatus('Signed out.')}
+let APPROVER={};async function signIn(){setStatus('Signing in and loading records…');NAS.user=$('authUser').value.trim();NAS.pw=$('authPassword').value;let {data,error}=await NAS.call({op:'login'});if(!error){APPROVER=data;({equipment,loans,maintenance,people}=data)}if(error){signOut();setStatus(error.message);return}sessionStorage.setItem('toc_user',NAS.user);sessionStorage.setItem('toc_pw',NAS.pw);$('authPassword').value='';const boss=data.role==='admin';setAdmin(true);document.body.classList.toggle('staff',!boss);setStatus(boss?'Signed in as admin.':'Signed in as user.',true);if(!boss)$('dbStatus').textContent='● User';$('authBtn').textContent='Log out';renderAll();showView('dashboard');openScanned()}
+function signOut(){sessionStorage.removeItem('toc_user');sessionStorage.removeItem('toc_pw');NAS.user=NAS.pw='';APPROVER={};document.body.classList.remove('staff');equipment=[];loans=[];maintenance=[];people=[];setAdmin(false);closeModal();renderAll();$('authUser').value='';$('authPassword').value='';showView('settings');setStatus('Signed out.')}
 function setAdmin(on){admin=on;if(!on&&($('personnel').classList.contains('active')||$('import').classList.contains('active')))showView('dashboard');document.body.classList.toggle('admin',on);$('authBtn').textContent=on?'Log out':'Admin sign in'}
 async function refreshAll(){if(!db||!NAS.pw)return;try{let a=await NAS.call({op:'all'});if(a.error)throw a.error;if(!NAS.pw)return;equipment=a.data.equipment;loans=a.data.loans;maintenance=a.data.maintenance;people=a.data.people;renderAll();openScanned()}catch(e){alert('Could not load database records: '+e.message)}}
 function needDB(){if(!admin){alert('Sign in first.');showView('settings');return false}return true}
