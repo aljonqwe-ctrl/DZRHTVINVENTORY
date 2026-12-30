@@ -36,6 +36,17 @@ body.staff [onclick^="openEquipment("],body.staff [onclick^="deleteEquipment("],
 body:not(.admin) #letterBtn,body.staff #letterBtn{display:none!important}
 body.staff [onclick^="event.stopPropagation();extendGroup("],body.staff [onclick^="extendLoan("]{display:none!important}
 #equipment td:first-child{white-space:normal;overflow-wrap:anywhere}
+/* Scale the whole site to the monitor width (screen only, so printing is unchanged). */
+@media screen{:root{--z:1}
+@media (min-width:901px) and (max-width:1365px){:root{--z:0.9}}
+@media (min-width:1700px){:root{--z:1.15}}
+@media (min-width:2200px){:root{--z:1.4}}
+@media (min-width:3000px){:root{--z:1.8}}
+@media (min-width:3800px){:root{--z:2.2}}
+body{zoom:var(--z)}
+.app{min-height:calc(100vh / var(--z))}
+.side{height:calc(100vh / var(--z));height:calc(100dvh / var(--z))}
+.modal{max-height:calc(90vh / var(--z))}}
 </style><style id="pageStyle"></style></head>
 <body><div class="app">
 <aside class="side"><div class="brand"><div class="logo">T</div><div><strong>TOC EQUIPMENT</strong><small>INVENTORY MANAGER</small></div></div>
