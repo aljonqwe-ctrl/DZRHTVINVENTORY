@@ -90,7 +90,7 @@ body:not(.admin) [data-view=import]{display:none!important}
 <div id="sheet"></div>
 <script>
 const NAS={user:sessionStorage.getItem('toc_user')||'',pw:sessionStorage.getItem('toc_pw')||'',
-async call(q){try{let r=await fetch('PASTE_YOUR_WEB_APP_URL_HERE',{method:'POST',body:JSON.stringify({...q,user:this.user,password:this.pw})});return await r.json()}catch(e){return{data:null,error:{message:'Cannot reach the NAS. Open this page from the NAS web address, with PHP enabled.'}}}},
+async call(q){try{let r=await fetch('https://script.google.com/macros/s/AKfycbwcFmyq8mRrKUw41YaI2JHNOq4yDGNanUiTvi2sGiXomh8ccvA0KLlrlJh-ioPPuv0C/exec',{method:'POST',body:JSON.stringify({...q,user:this.user,password:this.pw})});return await r.json()}catch(e){return{data:null,error:{message:'Cannot reach the NAS. Open this page from the NAS web address, with PHP enabled.'}}}},
 from(t){let q={t,op:'select',f:[]},b={select:()=>b,order:()=>b,insert:d=>(q.op='insert',q.d=d,b),update:d=>(q.op='update',q.d=d,b),delete:()=>(q.op='delete',b),eq:(k,v)=>(q.f.push([k,v]),b),then:(ok,no)=>NAS.call(q).then(ok,no)};return b}};
 const $=id=>document.getElementById(id);let db=NAS,admin=false,equipment=[],loans=[],maintenance=[];
 const categories=['Cameras','Lenses','Audio Equipment','Lighting','Video & Switching','Computers','Monitors','Tripods & Supports','Cables & Connectors','Networking & Streaming','Studio Accessories','Other'];
